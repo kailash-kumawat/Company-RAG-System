@@ -11,3 +11,8 @@ Step 2: Using the chatbot
 3. Send user input + relevant info to LLM
 4. Congratulation
 */
+
+import { indexTheDocument } from "./prepare.js";
+
+const filePath = "./GTS-docs.pdf";
+indexTheDocument(filePath);
