@@ -1,8 +1,8 @@
 /*
 Step 1: Indexing
-1. Load document e.g. pdf, text etc
-2. Convert into chunks/pieces
-3. Generating vector embedding of chunks
+1. Load document e.g. pdf, text etc - completed
+2. Convert into chunks/pieces - completed
+3. Generating vector embedding of chunks - next
 4. Store that embeddings - vector DB
 
 Step 2: Using the chatbot
