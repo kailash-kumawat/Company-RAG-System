@@ -1,21 +1,38 @@
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { InferenceClient } from "@huggingface/inference";
+import { PineconeStore } from "@langchain/pinecone";
+import { Pinecone as PineconeClient } from "@pinecone-database/pinecone";
+import dotenv from "dotenv";
+import { HuggingFaceInferenceEmbeddings } from "@langchain/community/embeddings/hf";
 
-const client = new InferenceClient(process.env.HF_TOKEN);
+dotenv.config({
+  path: "./.env",
+});
 
-const output = await client.featureExtraction({
-  model: "Qwen/Qwen3-Embedding-0.6B",
-  inputs: "Today is a sunny day and I will get some ice cream.",
+const embeddings = new HuggingFaceInferenceEmbeddings({
+  apiKey: process.env.HF_TOKEN,
+  model: "BAAI/bge-base-en-v1.5",
   provider: "hf-inference",
 });
 
-console.log(output);
+console.log("Embedding completed");
+
+const pinecone = new PineconeClient();
+
+const pineconeIndex = pinecone.Index(process.env.PINECONE_INDEX_NAME);
+
+const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
+  pineconeIndex,
+  maxConcurrency: 5,
+});
+
+console.log("Store intialized");
 
 export async function indexTheDocument(filePath) {
   const loader = new PDFLoader(filePath, { splitPages: false });
 
   const doc = await loader.load();
+  console.log("Document load successfully");
 
   const textSplitter = new RecursiveCharacterTextSplitter({
     chunkSize: 500,
@@ -23,5 +40,14 @@ export async function indexTheDocument(filePath) {
   });
 
   const text = await textSplitter.splitText(doc[0].pageContent);
-  console.log(text.length);
+  console.log("Document chunking successfully!!");
+
+  const documents = text.map((chunk) => ({
+    pageContent: chunk,
+    Metadata: doc[0].metadata,
+  }));
+  console.log("Document arr created successfully!!");
+
+  await vectorStore.addDocuments(documents);
+  console.log("Document stored successfully!!");
 }
