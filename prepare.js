@@ -21,7 +21,7 @@ const pinecone = new PineconeClient();
 
 const pineconeIndex = pinecone.Index(process.env.PINECONE_INDEX_NAME);
 
-const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
+export const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
   pineconeIndex,
   maxConcurrency: 5,
 });
@@ -51,3 +51,4 @@ export async function indexTheDocument(filePath) {
   await vectorStore.addDocuments(documents);
   console.log("Document stored successfully!!");
 }
+// next - use bigger model of 1536 dimension, this hface model has only 768D, embeddings are not accurate
